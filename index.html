@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHF 進化武器シミュレーター</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0d10;
+            --panel-bg: rgba(24, 27, 31, 0.96);
+            --input-bg: #1e2329;
+            --input-focus-bg: #252b33;
+            --brass-light: #e2ca94;
+            --brass: #a88f59;
+            --brass-dark: #635335;
+            --text-main: #f3efe6;
+            --text-label: #dfd0ad;
+            --text-muted: #adb4bd;
+            --crimson: #ff5757;
+            --crimson-glow: rgba(235, 55, 55, 0.45);
+            --emerald: #3cd688;
+            --emerald-glow: rgba(45, 200, 120, 0.35);
+            --sapphire-top: #23689e;
+            --sapphire-bottom: #113859;
+            --sapphire-hover-top: #2d7eba;
+            --sapphire-hover-bottom: #174973;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(214, 188, 132, 0.1) 0%, transparent 55%),
+                linear-gradient(180deg, #121519 0%, #08090b 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 28px 16px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .title-wrap {
+            text-align: center;
+            margin-bottom: 24px;
+            padding: 8px 0;
+        }
+
+        .title-ornament-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .title-wing {
+            flex: 1;
+            max-width: 72px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--brass), var(--brass-light));
+            position: relative;
+        }
+
+        .title-wing.right {
+            background: linear-gradient(90deg, var(--brass-light), var(--brass), transparent);
+        }
+
+        .title-wing::after {
+            content: "◆";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            color: var(--brass-light);
+            text-shadow: 0 0 6px rgba(226, 202, 148, 0.65);
+        }
+
+        .title-wing.left::after {
+            right: -6px;
+        }
+
+        .title-wing.right::after {
+            left: -6px;
+        }
+
+        h1 {
+            font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 2px;
+            line-height: 1.3;
+            background: linear-gradient(180deg, #ffffff 0%, #e6e2d8 52%, #aca79c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px rgba(226, 202, 148, 0.28));
+        }
+
+        .sub-title {
+            font-family: 'Shippori Mincho', 'Yu Mincho', serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: var(--brass-light);
+            margin-top: 6px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+        }
+
+        .card {
+            position: relative;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 72%),
+                linear-gradient(180deg, rgba(31, 35, 40, 0.96) 0%, rgba(20, 23, 27, 0.98) 100%);
+            border: 2px solid var(--brass-dark);
+            outline: 1px solid #000;
+            padding: 22px 22px 20px;
+            margin-bottom: 18px;
+            box-shadow:
+                0 12px 30px rgba(0, 0, 0, 0.78),
+                inset 0 0 0 1px rgba(226, 202, 148, 0.18),
+                inset 0 0 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .card::before,
+        .card::after,
+        .card-corners::before,
+        .card-corners::after {
+            content: "";
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: var(--brass-light);
+            border-style: solid;
+            pointer-events: none;
+        }
+
+        .card::before {
+            top: -2px;
+            left: -2px;
+            border-width: 3px 0 0 3px;
+            box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        .card::after {
+            top: -2px;
+            right: -2px;
+            border-width: 3px 3px 0 0;
+            box-shadow: inset -2px 2px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        .card-corners {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .card-corners::before {
+            bottom: -2px;
+            left: -2px;
+            border-width: 0 0 3px 3px;
+            box-shadow: inset 2px -2px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        .card-corners::after {
+            bottom: -2px;
+            right: -2px;
+            border-width: 0 3px 3px 0;
+            box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        .section-header {
+            font-family: 'Shippori Mincho', 'Yu Mincho', serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--brass-light);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(168, 143, 89, 0.38);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        .section-header::before {
+            content: "◆";
+            font-size: 11px;
+            color: var(--brass);
+        }
+
+        .divider {
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 8px;
+            color: var(--brass);
+            opacity: 0.7;
+            margin: -6px 0 12px;
+            user-select: none;
+            text-shadow: 0 1px 3px #000;
+        }
+
+        .row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .row:last-child {
+            margin-bottom: 0;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: var(--text-label);
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #6b6456;
+            border-top-color: #464a52;
+            border-bottom-color: #8c7c5a;
+            border-radius: 3px;
+            background-color: var(--input-bg);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow:
+                inset 0 2px 5px rgba(0, 0, 0, 0.55),
+                0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        select {
+            cursor: pointer;
+            padding-right: 36px;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23e2ca94%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px top 50%;
+            background-size: 11px auto;
+        }
+
+        input[type="number"]:hover,
+        select:hover {
+            border-color: var(--brass);
+            background-color: #222830;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            background-color: var(--input-focus-bg);
+            border-color: var(--brass-light);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.5),
+                0 0 0 2px rgba(226, 202, 148, 0.3);
+        }
+
+        .result-card {
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(168, 143, 89, 0.18) 0%, transparent 65%),
+                linear-gradient(180deg, rgba(35, 38, 44, 0.96) 0%, rgba(19, 21, 25, 0.98) 100%);
+            border-color: var(--brass);
+            box-shadow:
+                0 14px 34px rgba(0, 0, 0, 0.85),
+                inset 0 0 0 1px rgba(226, 202, 148, 0.3),
+                inset 0 0 24px rgba(0, 0, 0, 0.55);
+        }
+
+        .result-title {
+            font-family: 'Shippori Mincho', 'Yu Mincho', serif;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            color: var(--text-label);
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .result-shortage {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--crimson);
+            text-align: center;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            text-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.95),
+                0 0 18px var(--crimson-glow);
+        }
+
+        .geki-grid {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .geki-item {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(12, 14, 18, 0.55);
+            border: 1px solid rgba(168, 143, 89, 0.28);
+            border-radius: 3px;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .geki-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .geki-val {
+            font-size: 21px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.95),
+                0 0 14px rgba(226, 202, 148, 0.35);
+        }
+
+        .geki-val.zero {
+            color: var(--text-muted);
+            text-shadow: none;
+        }
+
+        .details-box {
+            background-color: rgba(12, 14, 18, 0.78);
+            border: 1px solid rgba(168, 143, 89, 0.34);
+            border-radius: 3px;
+            padding: 14px 16px;
+            font-size: 14px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .detail-row span:last-child {
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(168, 143, 89, 0.4);
+            font-weight: bold;
+            color: var(--brass-light);
+            font-size: 15px;
+        }
+
+        .detail-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        .achieved {
+            color: var(--emerald);
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 16px var(--emerald-glow);
+        }
+
+        .error {
+            color: var(--crimson);
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .share-btn {
+            display: block;
+            width: 100%;
+            padding: 13px 16px;
+            margin-top: 18px;
+            background: linear-gradient(180deg, var(--sapphire-top) 0%, var(--sapphire-bottom) 100%);
+            color: #ffffff;
+            border: 1px solid var(--brass);
+            outline: 1px solid #000;
+            border-radius: 3px;
+            font-family: 'Shippori Mincho', 'Hiragino Kaku Gothic ProN', serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            box-shadow:
+                0 4px 12px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .share-btn:hover {
+            background: linear-gradient(180deg, var(--sapphire-hover-top) 0%, var(--sapphire-hover-bottom) 100%);
+            border-color: var(--brass-light);
+            box-shadow:
+                0 6px 16px rgba(0, 0, 0, 0.75),
+                0 0 12px rgba(45, 126, 186, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+
+        .share-btn:active {
+            transform: translateY(1px);
+        }
+
+        .share-btn.copied {
+            background: linear-gradient(180deg, #1f7a4c 0%, #104228 100%);
+            border-color: var(--emerald);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 18px 12px 32px;
+            }
+            h1 {
+                font-size: 21px;
+                letter-spacing: 1px;
+            }
+            .card {
+                padding: 18px 16px 16px;
+            }
+            .result-shortage {
+                font-size: 28px;
+            }
+            .geki-val {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="title-wrap">
+        <div class="title-ornament-row">
+            <span class="title-wing left"></span>
+            <h1>進化武器シミュレーター</h1>
+            <span class="title-wing right"></span>
+        </div>
+        <div class="sub-title">― Rain鯖仕様 ―</div>
+    </div>
+
+    <div class="card">
+        <span class="card-corners"></span>
+        <div class="section-header">現在の武器</div>
+        <div class="row">
+            <div class="col" style="flex: 1.5;">
+                <label>進化段階</label>
+                <select id="currentType">
+                    <option value="0">未派生</option>
+                    <option value="1">派生後</option>
+                    <option value="2">G級進化</option>
+                    <option value="3">辿異進化</option>
+                </select>
+            </div>
+            <div class="col" style="flex: 1;">
+                <label>レベル</label>
+                <input type="number" id="currentLv" min="1" max="100" value="1">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <span class="card-corners"></span>
+        <div class="section-header">目標の武器</div>
+        <div class="row">
+            <div class="col" style="flex: 1.5;">
+                <label>進化段階</label>
+                <select id="targetType">
+                    <option value="0">未派生</option>
+                    <option value="1">派生後</option>
+                    <option value="2">G級進化</option>
+                    <option value="3" selected>辿異進化</option>
+                </select>
+            </div>
+            <div class="col" style="flex: 1;">
+                <label>レベル</label>
+                <input type="number" id="targetLv" min="1" max="100" value="100">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <label>作成本数 (1〜20本)</label>
+                <input type="number" id="weaponCount" min="1" max="20" value="1">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <span class="card-corners"></span>
+        <div class="section-header">手持ちの資産 (任意)</div>
+        <div class="row">
+            <div class="col">
+                <label>手持ちの天撃玉 (個)</label>
+                <input type="number" id="currentTama" min="0" value="0">
+            </div>
+            <div class="col">
+                <label>手持ちの狩煉道ポイント</label>
+                <input type="number" id="currentKariP" min="0" value="0">
+            </div>
+        </div>
+    </div>
+
+    <div class="divider">◇◆◇◆◇</div>
+
+    <div class="card result-card">
+        <span class="card-corners"></span>
+        <div class="result-title">最終的な不足狩P</div>
+        <div id="shortageDisplay" class="result-shortage">-</div>
+
+        <div class="geki-grid" id="gekiGrid">
+            <div class="geki-item">
+                <div class="geki-label">必要強化 g (未派生〜派生後)</div>
+                <div id="resultG" class="geki-val">-</div>
+            </div>
+            <div class="geki-item">
+                <div class="geki-label">必要強化 Gg (G級〜辿異)</div>
+                <div id="resultGg" class="geki-val">-</div>
+            </div>
+        </div>
+
+        <div class="details-box" id="detailsBox">
+            <div class="detail-row">
+                <span>不足天撃玉 <span class="detail-sub" id="packInfo"></span></span>
+                <span id="packKariP">0 狩P</span>
+            </div>
+            <div class="detail-row">
+                <span>総必要狩P <span class="detail-sub">(所持狩Pを引く前)</span></span>
+                <span id="totalKariP">0 狩P</span>
+            </div>
+        </div>
+
+        <button id="shareBtn" class="share-btn">📋 進行度をコピー (Discord用)</button>
+    </div>
+</div>
+
+<script>
+    const wpCost = {
+        tengekiPackSize: 999,
+        tengekiPackPrice: 7500,
+        gekiPerTama: 100
+    };
+
+    const normalCosts = [70, 80, 90, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420, 440, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 720, 740, 760, 780, 800, 820, 840, 860, 880, 900, 920, 940, 960, 980, 1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900, 1950, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3200, 3400, 3600, 3800, 4000, 4500, 5000, 5500, 6000, 7000, 8000, 9000, 10000, 11000, 12000, 13000, 14000, 15000, 17000, 20000];
+    const branchedCosts = [1000, 1050, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4200, 4400, 4600, 4800, 5000, 5200, 5400, 5600, 5800, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 9500, 10000, 10500, 11000, 12000, 13000, 14000, 15000, 16000, 17000, 18000, 19000, 20000, 21000, 22000, 23000, 24000, 25000, 26000, 27000, 28000, 29000, 30000, 31000, 32000, 33000, 34000, 35000, 36000, 37000, 38000, 39000, 40000, 41000, 42000, 43000, 44000, 45000, 46000, 47000, 48000, 49000, 50000, 60000];
+    const gCosts = [2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 2500, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 100000, 100000, 100000, 100000, 120000, 120000, 120000, 150000, 150000, 200000];
+    const zenithCosts = [100000, 100000, 100000, 125000, 125000, 125000, 125000, 125000, 150000, 150000, 150000, 150000, 150000, 175000, 175000, 175000, 175000, 175000, 200000, 200000, 200000, 200000, 200000, 225000, 225000, 225000, 225000, 225000, 250000, 250000, 250000, 250000, 250000, 275000, 275000, 275000, 275000, 275000, 300000, 300000, 300000, 300000, 300000, 325000, 325000, 325000, 325000, 325000, 350000, 350000, 350000, 350000, 350000, 400000, 400000, 400000, 400000, 400000, 450000, 450000, 450000, 450000, 450000, 500000, 500000, 500000, 500000, 500000, 600000, 600000, 600000, 600000, 600000, 700000, 700000, 700000, 700000, 700000, 800000, 800000, 800000, 800000, 800000, 900000, 900000, 900000, 900000, 900000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 3000000];
+    const allEras = [normalCosts, branchedCosts, gCosts, zenithCosts];
+    const typeNames = ["未派生", "派生後", "G級進化", "辿異進化"];
+
+    const curTypeSel = document.getElementById('currentType');
+    const curLvInp = document.getElementById('currentLv');
+    const tarTypeSel = document.getElementById('targetType');
+    const tarLvInp = document.getElementById('targetLv');
+    const weaponCountInp = document.getElementById('weaponCount');
+    const curTamaInp = document.getElementById('currentTama');
+    const curKariPInp = document.getElementById('currentKariP');
+
+    const shortageDisplay = document.getElementById('shortageDisplay');
+    const gekiGrid = document.getElementById('gekiGrid');
+    const resultG = document.getElementById('resultG');
+    const resultGg = document.getElementById('resultGg');
+    const detailsBox = document.getElementById('detailsBox');
+    const shareBtn = document.getElementById('shareBtn');
+
+    let currentShareText = "";
+
+    function updateCalculations() {
+        let curType = parseInt(curTypeSel.value);
+        let curLv = parseInt(curLvInp.value) || 1;
+        let tarType = parseInt(tarTypeSel.value);
+        let tarLv = parseInt(tarLvInp.value) || 100;
+        let weaponCount = parseInt(weaponCountInp.value) || 1;
+        let curTama = parseInt(curTamaInp.value) || 0;
+        let curKariP = parseInt(curKariPInp.value) || 0;
+
+        if (curLv < 1) curLv = 1; if (curLv > 100) curLv = 100;
+        if (tarLv < 1) tarLv = 1; if (tarLv > 100) tarLv = 100;
+        if (weaponCount < 1) weaponCount = 1; if (weaponCount > 20) weaponCount = 20;
+        if (curTama < 0) curTama = 0;
+        if (curKariP < 0) curKariP = 0;
+
+        if (curType > tarType || (curType === tarType && curLv > tarLv)) {
+            shortageDisplay.innerHTML = '<div class="error">逆行計算はできません</div>';
+            gekiGrid.style.display = 'none';
+            detailsBox.style.display = 'none';
+            shareBtn.style.display = 'none';
+            return;
+        }
+
+        if (curType === tarType && curLv === tarLv) {
+            shortageDisplay.innerHTML = '<div class="achieved">達成済み！ (0 狩P)</div>';
+            gekiGrid.style.display = 'none';
+            detailsBox.style.display = 'none';
+            shareBtn.style.display = 'none';
+            return;
+        }
+
+        gekiGrid.style.display = 'flex';
+        detailsBox.style.display = 'block';
+        shareBtn.style.display = 'block';
+
+        let baseG = 0;
+        let baseGg = 0;
+        let tempType = curType;
+        let tempLv = curLv;
+
+        while (tempType < tarType || tempLv < tarLv) {
+            if (tempType === tarType) {
+                const currentArray = allEras[tempType];
+                for (let i = tempLv - 1; i < tarLv - 1; i++) {
+                    if (tempType <= 1) {
+                        baseG += currentArray[i];
+                    } else {
+                        baseGg += currentArray[i];
+                    }
+                }
+                break;
+            } else {
+                const currentArray = allEras[tempType];
+                for (let i = tempLv - 1; i < 99; i++) {
+                    if (tempType <= 1) {
+                        baseG += currentArray[i];
+                    } else {
+                        baseGg += currentArray[i];
+                    }
+                }
+
+                // 3回目の派生（G級進化 -> 辿異進化）時に 1,000,000 Gg 要求
+                if (tempType === 2) {
+                    baseGg += 1000000;
+                }
+
+                tempType++;
+                tempLv = 1;
+            }
+        }
+
+        // --- 本数を乗算 ---
+        let totalG = baseG * weaponCount;
+        let totalGg = baseGg * weaponCount;
+
+        // --- g と Gg それぞれ別枠抽出として必要天撃玉を計算 ---
+        const tamaNeededG = Math.ceil(totalG / wpCost.gekiPerTama);
+        const tamaNeededGg = Math.ceil(totalGg / wpCost.gekiPerTama);
+        const tamaNeeded = tamaNeededG + tamaNeededGg;
+
+        const tamaShortage = Math.max(0, tamaNeeded - curTama);
+        const packsNeeded = Math.ceil(tamaShortage / wpCost.tengekiPackSize);
+
+        const tengekiKariP = packsNeeded * wpCost.tengekiPackPrice;
+        const totalRequiredKariP = tengekiKariP;
+
+        const finalKariP = Math.max(0, totalRequiredKariP - curKariP);
+
+        // UIの書き換え
+        if (finalKariP === 0) {
+            shortageDisplay.innerText = '0 狩P (達成可能!)';
+            shortageDisplay.style.color = 'var(--emerald)';
+            shortageDisplay.style.textShadow = '0 2px 4px rgba(0,0,0,0.95), 0 0 16px var(--emerald-glow)';
+        } else {
+            shortageDisplay.innerText = finalKariP.toLocaleString() + ' 狩P';
+            shortageDisplay.style.color = 'var(--crimson)';
+            shortageDisplay.style.textShadow = '0 2px 4px rgba(0,0,0,0.95), 0 0 18px var(--crimson-glow)';
+        }
+
+        resultG.innerText = totalG.toLocaleString() + ' g';
+        resultG.classList.toggle('zero', totalG === 0);
+
+        resultGg.innerText = totalGg.toLocaleString() + ' Gg';
+        resultGg.classList.toggle('zero', totalGg === 0);
+
+        document.getElementById('packInfo').innerText = `( ${tamaShortage.toLocaleString()}個 = ${packsNeeded.toLocaleString()}セット )`;
+        document.getElementById('packKariP').innerText = tengekiKariP.toLocaleString() + ' 狩P';
+        document.getElementById('totalKariP').innerText = totalRequiredKariP.toLocaleString() + ' 狩P';
+
+        // シェア用テキストの作成
+        let gekiLines = [];
+        if (totalG > 0) gekiLines.push(`残り必要g: ${totalG.toLocaleString()} g`);
+        if (totalGg > 0) gekiLines.push(`残り必要Gg: ${totalGg.toLocaleString()} Gg`);
+        currentShareText = `【MHF 進化武器シミュ】\n作成数: ${weaponCount}本 (${typeNames[curType]} Lv${curLv} → ${typeNames[tarType]} Lv${tarLv})\n不足狩P: ${finalKariP.toLocaleString()} 狩P\n${gekiLines.join('\n')}\n`;
+    }
+
+    shareBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(currentShareText).then(() => {
+            const originalText = shareBtn.innerText;
+            shareBtn.innerText = '✅ コピーしました！';
+            shareBtn.classList.add('copied');
+            setTimeout(() => {
+                shareBtn.innerText = originalText;
+                shareBtn.classList.remove('copied');
+            }, 2000);
+        }).catch(() => {
+            alert('コピーに失敗しました。');
+        });
+    });
+
+    curTypeSel.addEventListener('change', updateCalculations);
+    curLvInp.addEventListener('input', updateCalculations);
+    tarTypeSel.addEventListener('change', updateCalculations);
+    tarLvInp.addEventListener('input', updateCalculations);
+    weaponCountInp.addEventListener('input', updateCalculations);
+    curTamaInp.addEventListener('input', updateCalculations);
+    curKariPInp.addEventListener('input', updateCalculations);
+
+    updateCalculations();
+</script>
+
+</body>
+</html>
